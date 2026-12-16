@@ -6,9 +6,17 @@ on:
     branches: [main]
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing tag to publish (leave blank for a build only)
+        type: string
+        required: false
 
 permissions:
   contents: read
+
+env:
+  RELEASE_TAG: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && github.ref_name || inputs.release_tag || '' }}
 
 jobs:
   build:
@@ -17,6 +25,25 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          ref: ${{ inputs.release_tag && format('refs/tags/{0}', inputs.release_tag) || github.sha }}
+      - name: Set release manifest version from tag
+        if: env.RELEASE_TAG != ''
+        shell: python
+        run: |
+          import os, re, tomllib
+          from pathlib import Path
+
+          tag = os.environ["RELEASE_TAG"]
+          if not re.fullmatch(r"v(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}", tag):
+              raise SystemExit(f"::error::Expected a release tag like v1.0.0, got {tag}")
+          path = Path("manifest.toml")
+          source = path.read_text()
+          version = tomllib.loads(source)["version"]
+          updated = source.replace(f'version = "{version}"', f'version = "{tag[1:]}"', 1)
+          if tomllib.loads(updated)["version"] != tag[1:]:
+              raise SystemExit(f"::error::Cannot set manifest version {version} to {tag[1:]}")
+          path.write_text(updated)
+          print(f"Packaging {tag} (source version {version})")
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: wasm32-wasip1
@@ -44,7 +71,9 @@ jobs:
             SHA256SUMS
 
   release:
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    if: |
+      (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) ||
+      (github.event_name == 'workflow_dispatch' && inputs.release_tag != '')
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -58,7 +87,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum --check SHA256SUMS
-          version=$(python3 -c 'import tomllib; print(tomllib.load(open("manifest.toml", "rb"))["version"])')
-          test "$GITHUB_REF_NAME" = "v$version"
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+          gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
             --verify-tag --generate-notes manifest.toml goal.wasm SHA256SUMS

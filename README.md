@@ -69,7 +69,11 @@ comes from the same Apache-2.0 licensed revision. Update both together.
 ## Releases
 
 Pull requests and pushes to `main` run formatting, Clippy, unit tests and a
-release build. To publish, align the versions in `Cargo.toml` and
-`manifest.toml`, refresh `Cargo.lock` and push a matching tag such as
-`v0.1.0`. The release job verifies the manifest version and uploads the
-tested build and checksums to GitHub Releases.
+release build. Push a tag such as `v1.0.0` to publish. The workflow writes
+the tag version into the packaged `manifest.toml` before generating checksums.
+The development versions in the source tree stay unchanged.
+
+To retry a failed release for an existing tag, choose **Actions → Build and
+release → Run workflow** on `main` and enter the tag in `release_tag`. This
+uses the current workflow to build the tagged source. Leave the field empty
+for a build without publishing.
