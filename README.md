@@ -82,3 +82,8 @@ To retry a failed release for an existing tag, choose **Actions → Build and
 release → Run workflow** on `main` and enter the tag in `release_tag`. This
 uses the current workflow to build the tagged source. Leave the field empty
 for a build without publishing.
+
+If the release already exists, the workflow keeps its notes and uploads
+only missing assets. It stops before uploading if any existing asset of
+the same name differs from the build. To retry after a workflow fix, start
+a new run on `main`. Re-running an old job uses its original workflow.
