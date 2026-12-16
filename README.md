@@ -1,7 +1,12 @@
-# @fatelei/goal
+# sakana-goal
 
-A standalone Sakana Code middleware for one goal per session. From the
-interactive CLI, try a goal with a concrete success criterion.
+A middleware plugin for Sakana Code that keeps your agent working across
+turns until it meets the objective or reaches the turn limit.
+
+- Plugin ID: `@fatelei/goal`
+- Command: `/goal`
+
+Try a goal with a concrete success criterion in the interactive CLI.
 
 ```text
 /goal Fix the failing parser tests. Run the parser suite again after the last edit.
