@@ -1,0 +1,30 @@
+[package]
+name = "goal"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wit-bindgen-rt = { version = "0.44", features = ["bitflags"] }
+sakanacode-sdk = { git = "https://github.com/SakanaAI/SakanaCode.git", rev = "0e7eb834c003f705d4b7d379fbc8703b697c8925" }
+
+[package.metadata.component]
+package = "fatelei:goal"
+
+[package.metadata.component.target]
+path = "wit/middleware.wit"
+world = "middleware-module"
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true
+codegen-units = 1

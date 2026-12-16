@@ -1,0 +1,27 @@
+name = "@fatelei/goal"
+version = "0.1.0"
+description = "Continue a session toward a user-defined objective with a bounded turn count."
+kind = "middleware.wasm_module"
+api_version = "1.0.0"
+source = "./goal.wasm"
+trust = "sandboxed-runtime"
+
+[build]
+toolchain = "cargo-component"
+
+[links]
+wasi = true
+
+[contributes]
+hooks = ["model.before_call", "tool.before_execute", "turn.end", "turn.cancel"]
+
+[permissions]
+middleware_actions = ["model.user.inject", "model.tool.inject", "model.short_circuit", "tool.short_circuit", "session.continue"]
+
+[parameters]
+max_turns = 10
+
+[limits]
+timeout_ms = 2000
+memory_mb = 64
+max_output_bytes = 65536
